@@ -64,7 +64,7 @@ export default function Dashboard({ onLogout }: Props) {
   return (
     <div className="layout">
       <aside className="sidebar">
-        <div className="brand">管理后台</div>
+        <div className="brand">管理后台的系统</div>
         <nav>
           <a className="nav-item active" href="#">数据管理</a>
         </nav>
