@@ -1,0 +1,40 @@
+name: Deploy to ECS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup SSH agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SERVER_SSH_KEY }}
+
+      - name: Trust server host key
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H ${{ secrets.SERVER_IP }} >> ~/.ssh/known_hosts
+
+      - name: Sync files to server
+        run: |
+          rsync -avz --delete \
+            --exclude '.git' \
+            --exclude 'logs' \
+            -e ssh ./ root@${{ secrets.SERVER_IP }}:~/demo/
+
+      - name: Rebuild and restart containers
+        run: |
+          ssh root@${{ secrets.SERVER_IP }} \
+            'cd ~/demo && docker compose up -d --build'
+
+      - name: Health check
+        run: |
+          ssh root@${{ secrets.SERVER_IP }} \
+            'curl -fsS http://localhost/api/items -o /dev/null && echo "site up" || exit 1'
