@@ -24,7 +24,7 @@ async def api_error(request, exc):
 async def access_log(request: Request, call_next):
     t0 = time.time()
     resp = await call_next(request)
-    print(f"[access] {request.method} {request.url.path} {resp.status_code} {int((time.time()-t0)*1000)}ms", flush=True)
+    print(f"[FDE] {request.method} {request.url.path} {resp.status_code} {int((time.time()-t0)*1000)}ms", flush=True)
     return resp
 
 def conn():
