@@ -1,0 +1,20 @@
+groups:
+  - name: demo-basics
+    rules:
+      - alert: InstanceDown
+        expr: up{job="node-exporter"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "node-exporter 采集目标离线"
+          description: "实例 {{ $labels.instance }} 已连续 30 秒无法采集指标。"
+
+      - alert: HighHostMemory
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 0.85
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "主机内存使用率超过 85%"
+          description: "当前使用率 {{ $value | humanizePercentage }}，已持续 1 分钟。"

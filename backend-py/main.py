@@ -76,6 +76,16 @@ class ItemBody(BaseModel):
 def health():
     return {"ok": True}
 
+@app.post("/api/alerts/webhook")
+async def alert_webhook(request: Request):
+    payload = await request.json()
+    for alert in payload.get("alerts", []):
+        status = alert.get("status")
+        name = alert.get("labels", {}).get("alertname", "unknown")
+        severity = alert.get("labels", {}).get("severity", "n/a")
+        print(f"[ALERT] status={status} name={name} severity={severity} payload={alert}", flush=True)
+    return {"ok": True}
+
 @app.post("/api/auth/register")
 def register(b: AuthBody):
     h = bcrypt.hashpw(b.password.encode(), bcrypt.gensalt()).decode()
