@@ -37,4 +37,4 @@ jobs:
       - name: Health check
         run: |
           ssh root@${{ secrets.SERVER_IP }} \
-            'curl -fsS http://localhost/api/items -o /dev/null && echo "site up" || exit 1'
+            'curl -fsS http://localhost:8000/health && echo "site up" || exit 1'
